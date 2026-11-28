@@ -39,7 +39,7 @@ Installed state on the Mac:
 - They **interrupted when Claude flailed**: tweaking flags without measuring. Always measure first (logs, traces, scripted player tests) and state the root cause with numbers.
 - They suggested reverse-engineering Infuse and other apps' binaries. Declined (license terms); used public information instead. Infuse simply does direct HTTP range requests.
 - They asked for the project on GitHub, private, with fresh-install instructions.
-- Their Google Cloud project stayed in **Testing** (the "Publish app" button was blocked by a branding check), so refresh tokens expire every **7 days**. The menu bar app detects `invalid_grant` in the log and offers "Sign in again".
+- Their Google Cloud project was published (**In production**) on 2026-11-28. Branding needed a home page, privacy policy and authorised domain: `https://shashankkongara.com/gdrivemount/` and `/gdrivemount/privacy/` (in the website repo; keep them online and accurate). It had been stuck in Testing, where refresh tokens expire every 7 days. The menu bar app still detects `invalid_grant` and offers "Sign in again". For another Mac, reuse the project; don't create a new one.
 - Check `curl -s 127.0.0.1:5573/status` → `open_files` before anything that remounts: the user may be watching. Ask them to stop playback first.
 
 ## Root causes found (in order). Don't repeat these mistakes
@@ -102,4 +102,4 @@ launchctl print gui/$(id -u)/com.gdrivemount.agent | grep -E "state|last exit"
 3. Start the playing-stream window bigger (jump straight to about 256 MB once `playing`) and keep more workers busy. Consider 12–16 workers, since quota allows it.
 4. A larger FUSE-T read size (try `-o rwsize=1048576` via gdstream `-o`), so fewer round trips than 32 KB reads.
 5. Persist nothing across reboots (a user requirement), but within a session never evict the playing file.
-6. Publishing the Google app (or a proper verification) would remove the 7-day re-sign-in.
+6. Publishing is done (2026-11-28). If 7-day sign-outs return, check the project's publishing status first.

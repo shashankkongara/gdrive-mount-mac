@@ -29,8 +29,20 @@ It's like [RaiDrive](https://www.raidrive.com/) on Windows.
 ## 1. Install on a new Mac
 
 **What you need:** macOS 13 or newer (Apple Silicon or Intel), your Mac's
-admin password, and the Google account that can see the drive. Plan for about
-15 minutes, mostly the one-time Google setup.
+admin password, and the Google account that can see the drive.
+
+> **Already set up on another Mac?** The Google project is already published.
+> Don't create a new project, and leave the website pages and Branding as they
+> are. You only need a **Client ID and Client secret** (see
+> [Adding another Mac](#adding-another-mac)), then go to Step 2.
+
+### Adding another Mac
+
+1. Use the Client ID and Client secret you saved in your password manager.
+2. If you didn't save them: in the same Google Cloud project, open **Google
+   Auth Platform → Clients → Create client → Desktop app**, and save the new
+   values right away. Google may not show the secret again later. Leave the
+   old client in place, because your other Mac uses it.
 
 ### Step 1: Create your own Google "client ID" (one time, about 5 minutes)
 
@@ -51,15 +63,31 @@ Open a browser **signed in to the Google account that can see the drive**:
    - App name: `GDriveMount`. User support email: your email.
    - Audience: **External**.
    - Contact email: your email. Agree to the terms and click **Create**.
-4. Open **Audience** and click **Publish app**, then confirm. This stops
-   Google asking you to sign in again every 7 days.
-   - If Publish is greyed out ("complete branding first"), don't worry. In the
-     same page under **Test users**, click **Add users**, add your own Gmail
-     and click **Save**. Everything works the same; you'll just click "Sign
-     in again" in the menu bar app once a week.
-5. Open **Clients**, click **Create client**, choose application type
+4. Open **Branding**, fill in these fields and click **Save**:
+   - Application home page: a public page on a domain you own that describes
+     the app and links to the privacy policy.
+   - Privacy policy link: a public page on the same domain.
+   - Authorised domains: that domain, without `https://`.
+
+   The original project uses:
+
+   | Field | Value |
+   |---|---|
+   | Home page | `https://shashankkongara.com/gdrivemount/` |
+   | Privacy policy | `https://shashankkongara.com/gdrivemount/privacy/` |
+   | Authorised domain | `shashankkongara.com` |
+
+   Keep these pages and the domain online. The pages live in the
+   `gdrivemount/` folder of the website's repository. If you change what the
+   app does with Drive data, update the privacy policy too.
+5. Open **Audience**, click **Publish app** and confirm. The status should say
+   **In production**. This removes the 7-day sign-in limit of Testing mode.
+   For personal use you don't need to submit the app for verification. If you
+   signed in while it was in Testing, sign in once more.
+6. Open **Clients**, click **Create client**, choose application type
    **Desktop app** and click **Create**. A window shows a **Client ID** and a
-   **Client secret**. Keep it open; you'll paste them in Step 3.
+   **Client secret**. Save both in your password manager (never in this
+   repo); you'll paste them in Step 3.
 
 ### Step 2: Get the link to your drive
 
@@ -69,23 +97,26 @@ address bar. It looks like
 
 ### Step 3: Run the installer
 
-Open **Terminal** (press ⌘-Space, type Terminal, press Enter) and run these
-three commands one at a time, with your link in the last one:
+**Get the code.** This repository is private, so you need to be signed in to
+GitHub. The simplest way:
+
+1. In your browser, open <https://github.com/shashankkongara/gdrive-mount-mac>.
+2. Click **Code → Download ZIP**.
+3. In **Downloads**, double-click the ZIP if it didn't unzip by itself. You
+   get a folder called `gdrive-mount-mac-main`.
+
+Open **Terminal** (press ⌘-Space, type Terminal, press Enter) and run this,
+with your link at the end:
 
 ```bash
-git clone https://github.com/shashankkongara/gdrive-mount-mac.git ~/gdrive-mount-mac
+bash ~/Downloads/gdrive-mount-mac-main/install.sh "https://drive.google.com/drive/folders/PASTE-YOUR-ID-HERE"
 ```
 
-```bash
-cd ~/gdrive-mount-mac
-```
+If you already use `git` with access to this repository, you can clone it
+instead and run `bash install.sh "<link>"` inside the folder.
 
-```bash
-bash install.sh "https://drive.google.com/drive/folders/PASTE-YOUR-ID-HERE"
-```
-
-> If `git` isn't installed yet, macOS offers to install the "Command Line
-> Tools". Click **Install**, wait for it to finish, then run the commands again.
+> If the installer asks for Apple's "Command Line Tools", click **Install**,
+> wait for it to finish, then run the command again.
 
 The installer tells you what it's doing at each step:
 
@@ -108,7 +139,7 @@ When it says **Done!**, your drive is at `~/GDrive`.
   [why](#why-the-installer-changes-three-iina-settings)). To leave IINA alone,
   add `GDM_SKIP_IINA=1` in front of the command.
 - Running `install.sh` again is always safe. It skips finished steps and
-  rebuilds the app, which is also how you update after a `git pull`.
+  rebuilds the app, which is also how you update after downloading new code.
 
 ---
 
@@ -159,10 +190,10 @@ gdrivemount uninstall      # remove GDriveMount completely
 
 | I want to… | Do this |
 |---|---|
-| Mount a different drive or folder | `bash ~/gdrive-mount-mac/install.sh "<new link>"` |
+| Mount a different drive or folder | `bash <code folder>/install.sh "<new link>"` |
 | Use a different Google client ID | `bash ~/Library/Application\ Support/GDriveMount/set-client-id.sh` |
 | Sign in again | Menu bar → **Sign in to Google again…** |
-| Update to the latest version | `cd ~/gdrive-mount-mac && git pull && bash install.sh "<link>"` |
+| Update to the latest version | Download the new code (or `git pull` in a clone), then `bash <code folder>/install.sh "<link>"` |
 | Uninstall | `gdrivemount uninstall` (the FUSE-T driver stays; remove it from System Settings if you want) |
 
 ---
@@ -171,7 +202,7 @@ gdrivemount uninstall      # remove GDriveMount completely
 
 | Problem | Fix |
 |---|---|
-| Icon shows **!** / "Sign-in needed" | Menu bar → **Sign in to Google again…**. In Testing mode Google expires the login every 7 days. |
+| Icon shows **!** / "Sign-in needed" | Menu bar → **Sign in to Google again…**. If this happens every 7 days, check that **Audience** says **In production**, then sign in once more. Google can also end a sign-in for other reasons, such as removing the app's access. |
 | `~/GDrive` is empty or not mounted | Menu bar → **Restart**. Still broken? Menu bar → **Show log** and look at the last lines. |
 | A video buffers a lot | Make sure nothing else is downloading heavily. In IINA, keep the three settings below off. In Movist, turn off seek-bar thumbnails. |
 | "Google hasn't verified this app" | Expected for your own app: **Advanced → Go to GDriveMount → Allow**. |
@@ -364,6 +395,6 @@ refreshes the short-lived access token itself, and only ever asks Google for
   - send a duplicate request when the block the player is waiting for is late;
   - start with a larger read-ahead window once a stream is clearly playing;
   - ask FUSE-T for bigger reads (it uses 32 KB reads by default).
-- In Testing mode, Google asks you to sign in again every 7 days (see Step 1.4).
+- A project left in **Testing** asks you to sign in again every 7 days (see Step 1.5).
 - Read-only by design. Google Docs, Sheets and Slides, and shortcuts to single
   files, aren't shown. Shortcuts to folders work.

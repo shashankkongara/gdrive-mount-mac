@@ -103,6 +103,9 @@ CID="${GDM_CLIENT_ID:-}"; CSEC="${GDM_CLIENT_SECRET:-}"
 if [ -z "$CID" ]; then
   say "Google client ID needed (one-time, ~5 minutes)"
   cat <<'EOF'
+    SET UP ON ANOTHER MAC BEFORE? Skip the steps below. Paste your saved Client
+    ID and secret, or create a new "Desktop app" client in the same project.
+
     The engine uses your own Google API quota. rclone's shared one is rate-limited
     and is being retired. In a browser signed in to the account that can see the drive:
 
@@ -110,9 +113,11 @@ if [ -z "$CID" ]; then
      2. Search "Google Drive API" → Enable
      3. Google Auth Platform → Get started: app name GDriveMount, your email,
         Audience: External, contact email → Create
-     4. Audience → Publish app (else Google makes you sign in again every 7 days).
-        If Publish is blocked, add your Gmail under "Test users" instead.
-     5. Clients → Create client → Application type "Desktop app" → Create
+     4. Branding → add a home page, a privacy policy link and the authorised
+        domain (public pages on a domain you own) → Save
+     5. Audience → Publish app → status "In production"
+        (in Testing, Google makes you sign in again every 7 days)
+     6. Clients → Create client → Application type "Desktop app" → Create
 EOF
   echo
   read -r -p "    Client ID: " CID

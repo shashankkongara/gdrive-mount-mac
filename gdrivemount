@@ -1,0 +1,31 @@
+#!/bin/bash
+# gdrivemount — control the Google Drive mount.
+LABEL="com.gdrivemount.agent"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+MNT="$HOME/GDrive"
+CACHE="$HOME/Library/Caches/GDriveMount"
+LOG="$HOME/Library/Logs/GDriveMount.log"
+DOMAIN="gui/$(id -u)"
+
+is_mounted() { mount | grep -q " on $MNT "; }
+unmount()    { umount "$MNT" 2>/dev/null || diskutil unmount force "$MNT" >/dev/null 2>&1 || true; }
+
+case "${1:-status}" in
+  start)
+    launchctl bootstrap "$DOMAIN" "$PLIST" 2>/dev/null || launchctl kickstart "$DOMAIN/$LABEL"
+    for _ in $(seq 1 60); do is_mounted && break; sleep 1; done
+    is_mounted && echo "Mounted at $MNT" || echo "Not mounted yet — see: gdrivemount logs" ;;
+  stop)
+    launchctl bootout "$DOMAIN" "$PLIST" 2>/dev/null; sleep 1; unmount
+    echo "Stopped (will start again at next login)" ;;
+  restart) "$0" stop; "$0" start ;;
+  status)
+    if is_mounted; then echo "Mounted at $MNT"; else echo "Not mounted"; fi
+    echo "Cache used: $(du -sh "$CACHE" 2>/dev/null | cut -f1) (on disk, sparse)"
+    curl -s --max-time 2 http://127.0.0.1:5573/status 2>/dev/null ;;
+  clear-cache) "$0" stop; rm -rf "$CACHE"; "$0" start ;;
+  logs) tail -n "${2:-50}" "$LOG" ;;
+  open) open "$MNT" ;;
+  uninstall) bash "$HOME/Library/Application Support/GDriveMount/uninstall.sh" ;;
+  *) echo "Usage: gdrivemount {status|start|stop|restart|clear-cache|logs [n]|open|uninstall}" ;;
+esac

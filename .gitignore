@@ -1,0 +1,7 @@
+# build outputs
+engine/gdstream
+menubar/build/
+# never commit credentials
+*.conf
+rclone.conf
+.DS_Store

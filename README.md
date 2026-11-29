@@ -1,5 +1,9 @@
 # GDriveMount
 
+> **This project has been replaced by [StreamMount](https://github.com/shashankkongara/streammount-mac)**,
+> a single Mac app (sign in with Google, pick drives and folders, done) built on this project's
+> streaming engine. GDriveMount still works but is no longer developed.
+
 **Watch the videos in your Google Drive on a Mac as if they were on your
 disk, without downloading them first.**
 

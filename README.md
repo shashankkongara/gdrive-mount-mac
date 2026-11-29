@@ -1,6 +1,6 @@
 # GDriveMount
 
-> **This project has been replaced by [StreamMount](https://github.com/shashankkongara/streammount-mac)**,
+> **This project has been replaced by [ISA Mount](https://github.com/shashankkongara/streammount-mac)** (formerly StreamMount),
 > a single Mac app (sign in with Google, pick drives and folders, done) built on this project's
 > streaming engine. GDriveMount still works but is no longer developed.
 
